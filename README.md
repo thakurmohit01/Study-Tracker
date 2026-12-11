@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # StudyFlow — Multi-Folder Full-Stack Study Tracker (JavaScript)
 
 StudyFlow is separated into three plain-JavaScript folders sharing a unified data model and PostgreSQL sync:
@@ -33,3 +34,6 @@ cd mobile-app
 npm.cmd start
 ```
 Scan the QR code with **Expo Go** on Android/iOS.
+=======
+# Study-Tracker
+>>>>>>> 7bc23b6c0839c8447795c95c2207b59774b5fef5
