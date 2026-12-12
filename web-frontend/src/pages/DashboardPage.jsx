@@ -14,6 +14,7 @@ import {
   getLastNDaysKeys,
   toLocalDateKey,
 } from '../utils/date.js';
+import { getSubjectColor } from '../utils/theme.js';
 
 export function DashboardPage({ onNavigate }) {
   const { user: authUser } = useAuth();
@@ -62,12 +63,12 @@ export function DashboardPage({ onNavigate }) {
         return {
           id,
           name: subj?.name ?? 'Other',
-          color: subj?.color ?? 'var(--text-muted)',
+          color: subj ? getSubjectColor(subj, snapshot.subjects, theme) : 'var(--text-muted)',
           sec,
         };
       })
       .sort((a, b) => b.sec - a.sec);
-  }, [snapshot.sessions, snapshot.subjects]);
+  }, [snapshot.sessions, snapshot.subjects, theme]);
 
   return (
     <>
@@ -116,7 +117,7 @@ export function DashboardPage({ onNavigate }) {
       <div className="card">
         <div style={{ display: 'flex', alignItems: 'center', gap: 24, flexWrap: 'wrap' }}>
           <svg width={136} height={136}>
-            <circle cx={68} cy={68} r={radius} stroke="var(--card-muted)" strokeWidth={12} fill="none" />
+            <circle cx={68} cy={68} r={radius} stroke="var(--border)" strokeWidth={12} fill="none" />
             <circle
               className="ring-progress"
               cx={68}
@@ -277,7 +278,7 @@ export function DashboardPage({ onNavigate }) {
                     width: '100%',
                     maxWidth: 34,
                     flex: 1,
-                    background: 'var(--card-muted)',
+                    background: 'var(--surface-sunken)',
                     borderRadius: 8,
                     display: 'flex',
                     alignItems: 'flex-end',
@@ -320,22 +321,14 @@ export function DashboardPage({ onNavigate }) {
               const ratio = sec / targetSec;
               const bg =
                 sec <= 0
-                  ? 'var(--card-muted)'
-                  : theme === 'gruvbox'
-                    ? ratio < 0.35
-                      ? '#504945'
-                      : ratio < 0.7
-                        ? '#D65D0E'
-                        : ratio < 1
-                          ? 'var(--accent)'
-                          : 'var(--success)'
-                    : ratio < 0.35
-                      ? '#DDD9FA'
-                      : ratio < 0.7
-                        ? '#A5A0F5'
-                        : ratio < 1
-                          ? 'var(--accent)'
-                          : 'var(--success)';
+                  ? 'var(--surface-sunken)'
+                  : ratio < 0.35
+                    ? 'var(--heatmap-low)'
+                    : ratio < 0.7
+                      ? 'var(--heatmap-mid)'
+                      : ratio < 1
+                        ? 'var(--accent)'
+                        : 'var(--success)';
               return (
                 <div
                   key={d}

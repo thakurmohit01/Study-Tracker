@@ -1,11 +1,14 @@
-import { ChevronUp, LogOut, User } from 'lucide-react';
+import { Check, ChevronUp, LogOut, User } from 'lucide-react';
 import React, { useEffect, useRef, useState } from 'react';
 
 import { useAuth } from '../context/AuthContext.jsx';
+import { useStudy } from '../context/StudyContext.jsx';
+import { MODES, THEMES } from '../utils/theme.js';
 import { LetterAvatar } from './LetterAvatar.jsx';
 
 export function SidebarUserCard({ isActive, onOpenProfile }) {
   const { user, logOut } = useAuth();
+  const { theme, setTheme, mode, resolvedMode, setMode } = useStudy();
   const [menuOpen, setMenuOpen] = useState(false);
 
   const wrapRef = useRef(null);
@@ -50,12 +53,15 @@ export function SidebarUserCard({ isActive, onOpenProfile }) {
   const displayName = user.fullName || user.username || user.email;
 
   const handleMenuKeyDown = (e, index) => {
+    const items = itemRefs.current.filter(Boolean);
+    const total = items.length;
+    if (!total) return;
     if (e.key === 'ArrowDown') {
       e.preventDefault();
-      itemRefs.current[(index + 1) % 2]?.focus();
+      items[(index + 1) % total]?.focus();
     } else if (e.key === 'ArrowUp') {
       e.preventDefault();
-      itemRefs.current[(index + 1) % 2]?.focus();
+      items[(index - 1 + total) % total]?.focus();
     } else if (e.key === 'Tab') {
       setMenuOpen(false);
     }
@@ -90,14 +96,60 @@ export function SidebarUserCard({ isActive, onOpenProfile }) {
             <User size={15} aria-hidden="true" />
             <span>View profile</span>
           </button>
+
+          <div className="profile-popover-divider" role="separator" />
+          <div className="profile-popover-section-label">Theme</div>
+          {THEMES.map((t, idx) => {
+            const isSelected = theme === t.id;
+            const menuIdx = idx + 1;
+            const swatch = resolvedMode === 'dark' ? t.swatchDark : t.swatchLight;
+            return (
+              <button
+                key={t.id}
+                ref={(el) => {
+                  itemRefs.current[menuIdx] = el;
+                }}
+                type="button"
+                role="menuitemradio"
+                aria-checked={isSelected}
+                className={`profile-popover-item ${isSelected ? 'active' : ''}`.trim()}
+                onKeyDown={(e) => handleMenuKeyDown(e, menuIdx)}
+                onClick={() => setTheme(t.id)}>
+                <span
+                  className="theme-swatch-dot"
+                  style={{ background: swatch }}
+                  aria-hidden="true"
+                />
+                <span>{t.label}</span>
+                {isSelected && <Check size={14} style={{ marginLeft: 'auto' }} aria-hidden="true" />}
+              </button>
+            );
+          })}
+
+          <div className="profile-popover-section-label">Mode</div>
+          <div className="theme-mode-segmented" role="group" aria-label="Color mode">
+            {MODES.map((m) => (
+              <button
+                key={m.id}
+                type="button"
+                className={`theme-mode-pill ${mode === m.id ? 'active' : ''}`.trim()}
+                aria-pressed={mode === m.id}
+                onClick={() => setMode(m.id)}>
+                {m.label}
+              </button>
+            ))}
+          </div>
+
+          <div className="profile-popover-divider" role="separator" />
+
           <button
             ref={(el) => {
-              itemRefs.current[1] = el;
+              itemRefs.current[THEMES.length + 1] = el;
             }}
             type="button"
             role="menuitem"
             className="profile-popover-item profile-popover-danger"
-            onKeyDown={(e) => handleMenuKeyDown(e, 1)}
+            onKeyDown={(e) => handleMenuKeyDown(e, THEMES.length + 1)}
             onClick={() => {
               setMenuOpen(false);
               logOut();

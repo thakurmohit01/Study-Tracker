@@ -21,17 +21,23 @@ import {
   syncSnapshotWithBackend,
 } from '../services/api.js';
 import { generateUUID, toLocalDateKey } from '../utils/date.js';
+import {
+  DEFAULT_MODE,
+  DEFAULT_THEME,
+  MODE_STORAGE_KEY,
+  THEME_STORAGE_KEY,
+  resolveSystemMode,
+} from '../utils/theme.js';
 import { useAuth } from './AuthContext.jsx';
 
 const STORAGE_KEY = 'studyflow_web_snapshot_v1';
 const TIMER_STORAGE_KEY = 'studyflow_web_timer_v1';
-const THEME_KEY = 'studyflow_web_theme_v1';
 
 const DEFAULT_SUBJECTS = [
   {
     id: generateUUID(),
     name: 'Mathematics',
-    color: '#4F46E5',
+    color: '#81a1c1',
     dailyGoalMinutes: 60,
     createdAt: new Date().toISOString(),
     updatedAt: new Date().toISOString(),
@@ -39,7 +45,7 @@ const DEFAULT_SUBJECTS = [
   {
     id: generateUUID(),
     name: 'Programming',
-    color: '#059669',
+    color: '#a3be8c',
     dailyGoalMinutes: 90,
     createdAt: new Date().toISOString(),
     updatedAt: new Date().toISOString(),
@@ -47,7 +53,7 @@ const DEFAULT_SUBJECTS = [
   {
     id: generateUUID(),
     name: 'Science',
-    color: '#D97706',
+    color: '#ebcb8b',
     dailyGoalMinutes: 45,
     createdAt: new Date().toISOString(),
     updatedAt: new Date().toISOString(),
@@ -55,7 +61,7 @@ const DEFAULT_SUBJECTS = [
   {
     id: generateUUID(),
     name: 'Reading & Notes',
-    color: '#DB2777',
+    color: '#b48ead',
     dailyGoalMinutes: 30,
     createdAt: new Date().toISOString(),
     updatedAt: new Date().toISOString(),
@@ -161,28 +167,56 @@ export function StudyProvider({ children }) {
   const [toast, setToast] = useState(null);
   const firedMinutesRef = useRef(new Set());
   const [theme, setThemeState] = useState(() => {
-    const saved = localStorage.getItem(THEME_KEY);
-    return saved === 'light' || saved === 'gruvbox' ? saved : 'gruvbox';
+    const saved = localStorage.getItem(THEME_STORAGE_KEY);
+    return saved === 'classic' || saved === 'nord-forest' ? saved : DEFAULT_THEME;
   });
 
-  useEffect(() => {
-    localStorage.setItem(THEME_KEY, theme);
-    const root = document.documentElement;
-    if (theme === 'gruvbox') {
-      root.classList.add('theme-gruvbox');
-      root.dataset.theme = 'gruvbox';
-    } else {
-      root.classList.remove('theme-gruvbox');
-      root.dataset.theme = 'light';
-    }
-  }, [theme]);
+  const [mode, setModeState] = useState(() => {
+    const saved = localStorage.getItem(MODE_STORAGE_KEY);
+    return saved === 'light' || saved === 'dark' || saved === 'system' ? saved : DEFAULT_MODE;
+  });
 
-  const setTheme = useCallback((nextTheme) => {
-    setThemeState(nextTheme === 'light' ? 'light' : 'gruvbox');
+  const [systemMode, setSystemMode] = useState(() => resolveSystemMode());
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || !window.matchMedia) return;
+    const mq = window.matchMedia('(prefers-color-scheme: dark)');
+    const handleChange = (e) => {
+      setSystemMode(e.matches ? 'dark' : 'light');
+    };
+    setSystemMode(mq.matches ? 'dark' : 'light');
+    if (mq.addEventListener) {
+      mq.addEventListener('change', handleChange);
+      return () => mq.removeEventListener('change', handleChange);
+    }
+    mq.addListener(handleChange);
+    return () => mq.removeListener(handleChange);
   }, []);
 
-  const toggleTheme = useCallback(() => {
-    setThemeState((curr) => (curr === 'gruvbox' ? 'light' : 'gruvbox'));
+  const resolvedMode = mode === 'system' ? systemMode : mode;
+
+  useEffect(() => {
+    localStorage.setItem(THEME_STORAGE_KEY, theme);
+    localStorage.setItem(MODE_STORAGE_KEY, mode);
+    const root = document.documentElement;
+    root.classList.remove('theme-gruvbox');
+    root.setAttribute('data-theme', theme);
+    root.setAttribute('data-mode', resolvedMode);
+  }, [theme, mode, resolvedMode]);
+
+  const setTheme = useCallback((nextTheme) => {
+    setThemeState(nextTheme === 'classic' ? 'classic' : 'nord-forest');
+  }, []);
+
+  const setMode = useCallback((nextMode) => {
+    setModeState(nextMode === 'light' || nextMode === 'dark' || nextMode === 'system' ? nextMode : 'system');
+  }, []);
+
+  const toggleMode = useCallback(() => {
+    setModeState((curr) => {
+      const active = curr === 'system' ? resolveSystemMode() : curr;
+      return active === 'dark' ? 'light' : 'dark';
+    });
   }, []);
 
   const dismissToast = useCallback(() => setToast(null), []);
@@ -657,7 +691,11 @@ export function StudyProvider({ children }) {
       showToast,
       theme,
       setTheme,
-      toggleTheme,
+      mode,
+      resolvedMode,
+      setMode,
+      toggleMode,
+      toggleTheme: toggleMode,
     }),
     [
       snapshot,
@@ -700,7 +738,10 @@ export function StudyProvider({ children }) {
       showToast,
       theme,
       setTheme,
-      toggleTheme,
+      mode,
+      resolvedMode,
+      setMode,
+      toggleMode,
     ]
   );
 

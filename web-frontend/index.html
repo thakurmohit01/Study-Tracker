@@ -8,9 +8,27 @@
     />
     <title>StudyFlow — Study Tracker & Planner</title>
     <script>
-      if (localStorage.getItem('studyflow_web_theme_v1') !== 'light') {
-        document.documentElement.classList.add('theme-gruvbox');
-      }
+      (function () {
+        try {
+          var savedTheme = localStorage.getItem('studyflow-theme');
+          var theme = savedTheme === 'classic' || savedTheme === 'nord-forest' ? savedTheme : 'nord-forest';
+          var savedMode = localStorage.getItem('studyflow-mode');
+          var mode =
+            savedMode === 'light' || savedMode === 'dark' || savedMode === 'system' ? savedMode : 'system';
+          var resolvedMode =
+            mode === 'system'
+              ? window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
+                ? 'dark'
+                : 'light'
+              : mode;
+          var root = document.documentElement;
+          root.setAttribute('data-theme', theme);
+          root.setAttribute('data-mode', resolvedMode);
+        } catch (e) {
+          document.documentElement.setAttribute('data-theme', 'nord-forest');
+          document.documentElement.setAttribute('data-mode', 'dark');
+        }
+      })();
     </script>
   </head>
   <body>

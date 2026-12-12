@@ -3,9 +3,14 @@ import React, { useState } from 'react';
 
 import { useStudy } from '../context/StudyContext.jsx';
 import { formatDurationCompact, formatReadableDate, formatTimerClock, toLocalDateKey } from '../utils/date.js';
+import {
+  CLASSIC_SUBJECT_SWATCHES,
+  NORD_SUBJECT_SWATCHES,
+  getNextNewSubjectColor,
+  getSubjectColor,
+} from '../utils/theme.js';
 
 const POMODORO_PRESETS = [15, 25, 45, 60];
-const COLORS = ['#4F46E5', '#059669', '#D97706', '#DB2777', '#0891B2', '#7C3AED', '#DC2626'];
 
 export function TimerPage() {
   const {
@@ -28,7 +33,10 @@ export function TimerPage() {
     addManualSession,
     deleteSession,
     addSubject,
+    theme,
   } = useStudy();
+
+  const swatches = theme === 'nord-forest' ? NORD_SUBJECT_SWATCHES : CLASSIC_SUBJECT_SWATCHES;
 
   const [notes, setNotes] = useState('');
   const [showManual, setShowManual] = useState(false);
@@ -38,7 +46,9 @@ export function TimerPage() {
 
   const [showAddSubj, setShowAddSubj] = useState(false);
   const [newSubjName, setNewSubjName] = useState('');
-  const [newSubjColor, setNewSubjColor] = useState(COLORS[0]);
+  const [newSubjColor, setNewSubjColor] = useState(() =>
+    getNextNewSubjectColor(snapshot.subjects, theme)
+  );
 
   const activeSubject = snapshot.subjects.find((s) => s.id === activeSubjectId);
   const targetSec = pomodoroMinutes * 60;
@@ -105,7 +115,15 @@ export function TimerPage() {
             <button
               className="btn btn-soft"
               style={{ padding: '5px 10px', fontSize: 12 }}
-              onClick={() => setShowAddSubj((v) => !v)}>
+              onClick={() => {
+                setShowAddSubj((v) => {
+                  const next = !v;
+                  if (next) {
+                    setNewSubjColor(getNextNewSubjectColor(snapshot.subjects, theme));
+                  }
+                  return next;
+                });
+              }}>
               {showAddSubj ? 'Cancel' : '+ Add Subject'}
             </button>
           </div>
@@ -115,7 +133,14 @@ export function TimerPage() {
                 key={s.id}
                 className={`chip ${s.id === activeSubjectId ? 'active' : ''}`}
                 onClick={() => setActiveSubjectId(s.id)}>
-                <span style={{ width: 8, height: 8, borderRadius: '50%', background: s.color }} />
+                <span
+                  style={{
+                    width: 8,
+                    height: 8,
+                    borderRadius: '50%',
+                    background: getSubjectColor(s, snapshot.subjects, theme),
+                  }}
+                />
                 {s.name}
               </button>
             ))}
@@ -130,7 +155,7 @@ export function TimerPage() {
                 onChange={(e) => setNewSubjName(e.target.value)}
                 placeholder="New subject name..."
               />
-              {COLORS.map((c) => (
+              {swatches.map((c) => (
                 <button
                   key={c}
                   onClick={() => setNewSubjColor(c)}
@@ -167,13 +192,13 @@ export function TimerPage() {
 
         <div style={{ display: 'flex', justifyContent: 'center', padding: '10px 0' }}>
           <svg width={224} height={224}>
-            <circle cx={112} cy={112} r={radius} stroke="var(--card-muted)" strokeWidth={14} fill="none" />
+            <circle cx={112} cy={112} r={radius} stroke="var(--border)" strokeWidth={14} fill="none" />
             <circle
               className="ring-progress"
               cx={112}
               cy={112}
               r={radius}
-              stroke={activeSubject?.color ?? 'var(--accent)'}
+              stroke="var(--accent)"
               strokeWidth={14}
               fill="none"
               strokeDasharray={`${circumference} ${circumference}`}
@@ -325,7 +350,7 @@ export function TimerPage() {
                         width: 9,
                         height: 9,
                         borderRadius: '50%',
-                        background: subj?.color ?? 'var(--text-muted)',
+                        background: subj ? getSubjectColor(subj, snapshot.subjects, theme) : 'var(--text-muted)',
                       }}
                     />
                     {s.topic}

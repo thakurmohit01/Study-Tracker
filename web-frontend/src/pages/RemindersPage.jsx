@@ -3,12 +3,13 @@ import React, { useState } from 'react';
 
 import { useStudy } from '../context/StudyContext.jsx';
 import { formatTime12h, toLocalDateKey } from '../utils/date.js';
+import { getSubjectColor } from '../utils/theme.js';
 
 const QUICK_TIMES = ['07:00', '09:00', '16:00', '19:00', '21:00'];
 const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
 export function RemindersPage() {
-  const { snapshot, addReminder, toggleReminder, deleteReminder, showToast } = useStudy();
+  const { snapshot, addReminder, toggleReminder, deleteReminder, showToast, theme } = useStudy();
 
   const [topic, setTopic] = useState('');
   const [subjectId, setSubjectId] = useState(snapshot.subjects[0]?.id ?? null);
@@ -111,7 +112,14 @@ export function RemindersPage() {
               key={s.id}
               className={`chip ${s.id === subjectId ? 'active' : ''}`}
               onClick={() => setSubjectId(s.id)}>
-              <span style={{ width: 8, height: 8, borderRadius: '50%', background: s.color }} />
+              <span
+                style={{
+                  width: 8,
+                  height: 8,
+                  borderRadius: '50%',
+                  background: getSubjectColor(s, snapshot.subjects, theme),
+                }}
+              />
               {s.name}
             </button>
           ))}
@@ -197,7 +205,10 @@ export function RemindersPage() {
               <div key={r.id} className="list-item" style={{ opacity: r.enabled ? 1 : 0.6 }}>
                 <div>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                    <Bell size={15} color={subj?.color ?? 'var(--accent)'} />
+                    <Bell
+                      size={15}
+                      color={subj ? getSubjectColor(subj, snapshot.subjects, theme) : 'var(--accent)'}
+                    />
                     <strong style={{ color: 'var(--accent)' }}>{formatTime12h(r.timeHHMM)}</strong>
                     <span style={{ fontSize: 12, color: 'var(--text-muted)' }}>• {r.repeatMode}</span>
                   </div>

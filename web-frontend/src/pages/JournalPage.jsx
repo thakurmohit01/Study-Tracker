@@ -3,6 +3,7 @@ import React, { useEffect, useState } from 'react';
 
 import { useStudy } from '../context/StudyContext.jsx';
 import { addDaysToDateKey, formatReadableDate, toLocalDateKey } from '../utils/date.js';
+import { getSubjectColor } from '../utils/theme.js';
 
 const MOODS = [
   { key: 'focused', label: 'Deep Focus' },
@@ -20,6 +21,7 @@ export function JournalPage({ onOpenTimer }) {
     deletePlanItem,
     setActiveSubjectId,
     setActiveTopic,
+    theme,
   } = useStudy();
 
   const todayKey = toLocalDateKey();
@@ -263,7 +265,14 @@ export function JournalPage({ onOpenTimer }) {
                   key={s.id}
                   className={`chip ${s.id === planSubjectId ? 'active' : ''}`}
                   onClick={() => setPlanSubjectId(s.id)}>
-                  <span style={{ width: 8, height: 8, borderRadius: '50%', background: s.color }} />
+                  <span
+                  style={{
+                    width: 8,
+                    height: 8,
+                    borderRadius: '50%',
+                    background: getSubjectColor(s, snapshot.subjects, theme),
+                  }}
+                />
                   {s.name}
                 </button>
               ))}

@@ -80,7 +80,7 @@ function AuthenticatedAppContent() {
   const [tab, setTab] = useState('dashboard');
   const { user } = useAuth();
   const { totalUnread, totalInvitesCount } = useChat();
-  const { toast, dismissToast, theme, toggleTheme, setDailyTargetMinutes } = useStudy();
+  const { toast, dismissToast, resolvedMode, toggleMode, setDailyTargetMinutes } = useStudy();
 
   useEffect(() => {
     setTab('dashboard');
@@ -129,9 +129,9 @@ function AuthenticatedAppContent() {
           <button
             type="button"
             className="mobile-theme-circle"
-            onClick={toggleTheme}
-            aria-label={theme === 'gruvbox' ? 'Switch to light theme' : 'Switch to dark theme'}>
-            {theme === 'gruvbox' ? <Sun size={16} color="var(--gold)" /> : <Moon size={16} />}
+            onClick={toggleMode}
+            aria-label={resolvedMode === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}>
+            {resolvedMode === 'dark' ? <Sun size={16} color="var(--warning)" /> : <Moon size={16} />}
           </button>
 
           <SidebarUserCard
@@ -182,9 +182,9 @@ function AuthenticatedAppContent() {
         </button>
 
         <div className="sidebar-bottom">
-          <button className="nav-btn" style={{ width: '100%' }} onClick={toggleTheme}>
-            {theme === 'gruvbox' ? <Sun size={18} color="var(--gold)" /> : <Moon size={18} />}
-            <span>{theme === 'gruvbox' ? 'Light' : 'Dark'}</span>
+          <button className="nav-btn" style={{ width: '100%' }} onClick={toggleMode}>
+            {resolvedMode === 'dark' ? <Sun size={18} color="var(--warning)" /> : <Moon size={18} />}
+            <span>{resolvedMode === 'dark' ? 'Light' : 'Dark'}</span>
           </button>
 
           <SidebarUserCard
